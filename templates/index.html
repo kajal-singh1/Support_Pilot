@@ -623,6 +623,29 @@
                     </option>
                     {% endfor %}
                 </select>
+            </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Resolved Within</label>
+                    <select name="time_range" class="form-select">
+                        <option value="">All Time</option>
+
+                        <option value="24h"
+                            {% if time_range == '24h' %}selected{% endif %}>
+                            Past 24 Hours
+                        </option>
+
+                        <option value="48h"
+                            {% if time_range == '48h' %}selected{% endif %}>
+                            Past 48 Hours
+                        </option>
+
+                        <option value="7d"
+                            {% if time_range == '7d' %}selected{% endif %}>
+                            Last 7 Days
+                        </option>
+                    </select>
+                </div>
 
                 <button class="btn btn-primary" type="submit">
                     <i class="bi bi-search me-1"></i>Filter
@@ -650,6 +673,7 @@
                             <th>Status</th>
                             <th>Created</th>
                             <th>Update Status</th>
+                            <th>Resolution</th>
                         </tr>
                     </thead>
 
@@ -720,11 +744,20 @@
                                     </select>
                                 </form>
                             </td>
+                            
+                                                        <!-- View Resolution -->
+                            <td>
+                                <a href="{{ url_for('view_resolution', ticket_id=ticket['ticket_id']) }}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-lightbulb"></i> View
+                                </a>
+                            </td>
+
                         </tr>
 
                         {% else %}
                         <tr>
-                            <td colspan="11" class="text-center py-5 muted">
+                            <td colspan="12" class="text-center py-5 muted">
                                 <i class="bi bi-inbox fs-2 d-block mb-2"></i>
                                 No tickets found. Submit a ticket or change your filters.
                             </td>

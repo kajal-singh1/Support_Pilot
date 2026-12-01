@@ -1,4 +1,4 @@
-
+from rag_pipeline import run_rag_pipeline
 from flask import (
     Flask, render_template, request,
     redirect, url_for, flash
@@ -10,7 +10,8 @@ from database import (
     insert_ticket,
     get_all_tickets,
     get_dashboard_stats,
-    update_ticket_status
+    update_ticket_status,
+    get_ticket_by_id
 )
 
 from severity_priority import (
@@ -108,12 +109,14 @@ def home():
     category_filter = request.args.get("category", "")
     priority_filter = request.args.get("priority", "")
     status_filter = request.args.get("status", "")
+    time_range = request.args.get("time_range", "")
 
     tickets = get_all_tickets(
         search,
         category_filter,
         priority_filter,
-        status_filter
+        status_filter,
+        time_range
     )
 
     return render_template(
@@ -122,6 +125,7 @@ def home():
         stats=stats,
         tickets=tickets,
         search=search,
+        time_range=time_range,
         category_filter=category_filter,
         priority_filter=priority_filter,
         status_filter=status_filter
@@ -140,6 +144,30 @@ def change_status(ticket_id):
 
     return redirect(url_for("home") + "#tickets")
 
+@app.route("/resolve/<int:ticket_id>")
+def view_resolution(ticket_id):
+
+    ticket = get_ticket_by_id(ticket_id)
+
+    if ticket is None:
+        flash("Ticket not found.", "danger")
+        return redirect(url_for("home"))
+
+    pipeline_ticket = {
+        "id": ticket["ticket_id"],
+        "title": ticket["title"],
+        "description": ticket["description"],
+        "category": ticket["category"],
+        "priority": ticket["priority"]
+    }
+
+    result = run_rag_pipeline(pipeline_ticket)
+
+    return render_template(
+        "resolution.html",
+        ticket=ticket,
+        result=result
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)
