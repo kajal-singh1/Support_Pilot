@@ -170,8 +170,8 @@ vectorizer = joblib.load("models/vectorizer.joblib")
 
 * **Program:** Infosys Internship Project
 
-* **Author:** **Ashwin Raghu**
+---
 
-*If you found this project helpful, feel free to star the repository or open an issue with feedback.*
+* **Author:** **Ashwin Raghu**
 
 **SupportPilot – Making Customer Support Smarter with AI!**
