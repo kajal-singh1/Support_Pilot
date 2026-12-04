@@ -1,282 +1,177 @@
-# SupportPilot – AI-Powered Customer Support Ticket Classification and Resolution Agent
+# SupportPilot – AI-Powered Customer Support Ticket Agent
 
-## 📌 Project Overview
+**SupportPilot** is an AI-powered customer support ticket classification and resolution agent designed to automate and streamline support workflows. Leveraging Natural Language Processing (NLP) and Machine Learning, it analyzes incoming tickets to automatically assign categories, detect priority levels, and recommend resolutions—reducing manual triage and accelerating response times.
 
-SupportPilot is an AI-powered customer support ticket management and resolution system designed to simplify ticket classification, prioritization, and troubleshooting.
+## Key Features
 
-When a customer submits a support ticket, the system automatically predicts its category using Machine Learning, identifies its severity using rule-based logic, and assigns a priority based on severity and business impact.
+* **Automated Ticket Classification:** Categorizes incoming tickets based on issue descriptions using trained NLP and Machine Learning models.
 
-In addition, the system uses Retrieval-Augmented Generation (RAG) to retrieve relevant troubleshooting information from a knowledge base and generate resolutions using a Large Language Model (LLM).
+* **Priority Detection:** Assigns urgency levels (`Low`, `Medium`, `High`, `Critical`) to help support teams triage effectively.
 
-The application also provides a Flask dashboard where support teams can view, search, filter, and manage submitted tickets.
+* **AI-Powered Resolution Suggestions:** Recommends relevant, context-aware solutions to assist support agents.
 
-## 🎯 Objectives
+* **End-to-End Ticket Management:** Supports creating, viewing, updating, and tracking tickets across lifecycle statuses (`Open`, `In Progress`, `Resolved`, `Closed`).
 
-- Automate customer support ticket classification.
-- Identify ticket severity and priority.
-- Store and manage support tickets.
-- Retrieve relevant troubleshooting documentation.
-- Generate AI-assisted ticket resolutions using knowledge-base information.
-- Reduce manual troubleshooting effort.
-- Provide a dashboard for monitoring ticket status.
+* **Model Persistence:** Uses `Joblib` to serialize and load trained models and text vectorizers without retraining on startup.
 
-## ✨ Key Features
+* **Interactive Web Interface:** Provides an accessible UI for ticket submission, triage, and status management.
 
-### Milestone 1 – Ticket Classification and Management
+## Tech Stack
 
-- **AI-Based Classification:** Automatically classifies tickets into Network, VPN, Password, Software, Hardware, and System categories.
-- **Severity Detection:** Identifies Critical, High, Medium, and Low severity using predefined keyword-based rules.
-- **Priority Assignment:** Assigns P1, P2, P3, or P4 based on severity and business impact.
-- **Confidence Score:** Displays the machine learning model's estimated probability for its predicted category.
-- **Ticket Management:** Stores submitted tickets in an SQLite database.
-- **Dashboard Analytics:** Displays ticket statistics and category and priority distributions.
-- **Search and Filters:** Helps support teams find tickets.
-- **Status Updates:** Allows tickets to be marked as Open, In Progress, or Resolved.
+* **Language:** Python
 
-### Milestone 2 – Knowledge Retrieval and AI Resolution Generation
+* **Machine Learning & NLP:** Scikit-learn, Pandas
 
-- **Ticket Analysis:** Extracts ticket details, keywords, category, and priority for retrieval.
-- **Knowledge Base:** Maintains troubleshooting documentation for supported IT issues.
-- **TF-IDF Retrieval:** Converts ticket queries and knowledge-base documents into numerical representations.
-- **Cosine Similarity:** Measures similarity between ticket queries and knowledge-base documents.
-- **Top-K Retrieval:** Retrieves the most relevant knowledge-base articles.
-- **Context Augmentation:** Combines retrieved article IDs, titles, relevance scores, and content into context for the LLM.
-- **Groq LLM Integration:** Uses Groq API with the `openai/gpt-oss-20b` model to generate troubleshooting resolutions.
-- **KB-Grounded Responses:** Instructs the LLM to use retrieved knowledge-base information rather than inventing troubleshooting steps.
-- **Fallback Handling:** Provides a safe escalation response when no relevant knowledge is found or the LLM service is unavailable.
-- **Resolution Page:** Displays ticket details, retrieved knowledge-base articles, and generated troubleshooting steps.
+* **Model Serialization:** Joblib
 
-## 🛠️ Technology Stack
+* **Web Framework:** Streamlit / Flask
 
-| Component | Technology |
-|---|---|
-| Programming Language | Python |
-| Web Framework | Flask |
-| Machine Learning | Scikit-learn |
-| Text Processing | TF-IDF Vectorization |
-| Classification Algorithm | Logistic Regression |
-| Retrieval Method | TF-IDF and Cosine Similarity |
-| LLM Integration | Groq API |
-| LLM Model | openai/gpt-oss-20b |
-| Data Processing | Pandas |
-| Model Serialization | Joblib |
-| Database | SQLite |
-| Frontend | HTML, CSS, Bootstrap, JavaScript |
-| Data Visualization | Chart.js |
-| Environment Variables | python-dotenv |
+* **Data Storage:** CSV / Relational Database
 
-## ⚙️ System Workflow
+## Project Structure
 
-### Milestone 1 – Ticket Classification Workflow
-
-1. User submits a support ticket.
-2. The ticket title and description are combined.
-3. The trained machine learning model predicts the ticket category.
-4. Rule-based logic identifies ticket severity.
-5. Priority is calculated using severity and business impact.
-6. The system calculates the model confidence score.
-7. Ticket details and predictions are stored in SQLite.
-8. The dashboard displays the ticket and updated statistics.
-
-### Milestone 2 – RAG-Based Resolution Workflow
-
-1. The system retrieves ticket details from the database.
-2. The ticket analyzer prepares the ticket query and extracts relevant keywords.
-3. The knowledge retriever searches the knowledge base.
-4. TF-IDF and cosine similarity calculate document relevance.
-5. The most relevant knowledge-base articles are retrieved.
-6. The context builder combines the retrieved documents into a context.
-7. The resolution generator sends the ticket details and retrieved context to the Groq LLM.
-8. The LLM generates a troubleshooting resolution using the supplied knowledge-base information.
-9. The resolution is displayed on the Flask resolution page.
-
-**Fallback Scenarios:**
-
-- If no relevant knowledge-base articles are found, the system recommends escalation instead of generating unsupported troubleshooting steps.
-- If the Groq API is unavailable or generation fails, the system displays a fallback message recommending manual investigation.
-
-## 🧠 Machine Learning Approach
-
-The project uses a text classification pipeline consisting of:
-
-- **TF-IDF Vectorization:** Converts ticket text into numerical features.
-- **Logistic Regression:** Predicts the ticket category based on extracted text features.
-- **Rule-Based Severity Detection:** Uses predefined keywords to identify severity.
-- **Priority Calculation:** Combines severity and business impact to assign priority.
-
-Note: The initial training labels were generated using keyword-based rules. Therefore, the model's evaluation results measure agreement with those automatically generated labels and should not be interpreted as independently verified real-world accuracy.
-
-## 📚 Knowledge Retrieval and Resolution Generation
-
-The Milestone 2 RAG pipeline consists of the following modules:
-
-| Module | Responsibility |
-|---|---|
-| `ticket_analyzer.py` | Analyzes ticket information and prepares the search query. |
-| `knowledge_base/knowledge.py` | Stores knowledge-base articles. |
-| `knowledge_retriever.py` | Retrieves relevant documents using TF-IDF and cosine similarity. |
-| `context_builder.py` | Combines retrieved documents into context. |
-| `resolution_generator.py` | Generates troubleshooting resolutions using the Groq LLM and handles failures. |
-| `rag_pipeline.py` | Coordinates the complete RAG workflow. |
-
-The LLM receives the ticket details and retrieved knowledge-base context. Its instructions restrict troubleshooting recommendations to the supplied knowledge-base information.
-
-## 📂 Project Structure
-
-```text
+```
 SupportPilot/
-│
-├── app.py
-├── database.py
-├── severity_priority.py
-│
-├── ticket_analyzer.py
-├── knowledge_retriever.py
-├── context_builder.py
-├── resolution_generator.py
-├── rag_pipeline.py
-│
-├── knowledge_base/
-│   └── knowledge.py
-│
-├── data/
-│   └── (Dataset and training files)
-│
-├── models/
-│   └── ticket_classifier.pkl
-│
+├── app.py                         # Main Flask application & UI entry point
+├── classifier.py                  # ML model training & evaluation script
+├── preprocessing.py               # Text cleaning & NLP preprocessing pipeline
+├── dataset.csv                    # Customer support ticket dataset
+├── requirements.txt               # Project dependencies
+├── README.md                      # Project documentation
 ├── templates/
-│   ├── index.html
-│   └── resolution.html
-│
-├── static/
-│
-├── tests/
-│   ├── test_environment.py
-│   └── verify_database.py
-│
-├── requirements.txt
-├── .env
-├── .gitignore
-└── README.md
+│   ├── index.html                 # HTML File
+│   └── resolution.html                 # HTML File
+├── models/
+│   └── ticket_classifier.pkl      # Serialized classification model
+├── data/
+│   ├── knowledge_base.json        # Troubleshooting knowledge base for RAG
+│   └── training_data.json         # Structured training records
+└── rag/
+    ├── __init__.py
+    ├── analyzer.py                # Query & ticket context analyzer
+    ├── csv_handler.py             # CSV data ingestion & formatting
+    ├── generator.py               # Resolution response generator
+    ├── pipeline.py                # End-to-end RAG orchestration pipeline
+    └── retriever.py               # Knowledge base document retriever
+
 ```
 
-Additional preprocessing, model-training, and investigation scripts may also be included in the repository.
+## Installation & Setup
 
-## 🚀 Installation and Setup
+1. **Clone the repository**
 
-### 1. Clone the Repository
+   ```
+   git clone <repository-url>
+   cd SupportPilot
+   
+   ```
 
-```bash
-git clone https://github.com/kajal-singh1/Support_Pilot.git
-cd Support_Pilot
+2. **Create and activate a virtual environment**
+
+   ```
+   python -m venv venv
+   
+   # Windows
+   venv\Scripts\activate
+   
+   # Linux / macOS
+   source venv/bin/activate
+   
+   ```
+
+3. **Install dependencies**
+
+   ```
+   pip install -r requirements.txt
+   
+   ```
+
+4. **Run the application**
+
+   * **Using Streamlit:**
+
+     ```
+     streamlit run app.py
+     
+     ```
+
+   * **Using Flask:**
+
+     ```
+     python app.py
+     
+     ```
+
+## How It Works
+
+1. **Submission:** A user or support agent submits a ticket containing an issue description.
+
+2. **Preprocessing:** `preprocessing.py` cleans, normalizes, and vectorizes the raw text using the saved vectorizer.
+
+3. **Inference:** The loaded `Joblib` classifier predicts the ticket category and priority level.
+
+4. **Resolution:** The system generates a recommended resolution based on the predicted category and issue context.
+
+5. **Tracking:** The ticket, predictions, and status (`Open`) are stored in the database/CSV for agent review and closure.
+
+## Model Persistence
+
+SupportPilot uses **Joblib** to persist trained artifacts so the application can run inference immediately on startup.
+
+**Saving Artifacts (`model.py`):**
+
+```
+import joblib
+
+joblib.dump(model, "models/ticket_classifier.joblib")
+joblib.dump(vectorizer, "models/vectorizer.joblib")
+
 ```
 
-### 2. Create a Virtual Environment
+**Loading Artifacts (`app.py`):**
 
-```bash
-python -m venv venv
+```
+import joblib
+
+model = joblib.load("models/ticket_classifier.joblib")
+vectorizer = joblib.load("models/vectorizer.joblib")
+
 ```
 
-### 3. Activate the Environment
+## Testing Checklist
 
-**Windows PowerShell:**
+* **Model Serialization:** Verify `ticket_classifier.joblib` and `vectorizer.joblib` save, load, and produce identical predictions before and after serialization.
 
-```powershell
-.\venv\Scripts\Activate.ps1
-```
+* **Classification & Priority:** Validate category and priority predictions across diverse support scenarios.
 
-### 4. Install Dependencies
+* **Resolution Relevance:** Confirm recommended resolutions align with submitted issue descriptions.
 
-```bash
-pip install -r requirements.txt
-```
+* **CRUD & Persistence:** Verify ticket creation, retrieval, and status transitions persist accurately.
 
-Ensure that the project dependencies include Flask, scikit-learn, pandas, joblib, python-dotenv, and groq.
+* **Edge Cases:** Test empty inputs, special characters, and malformed payloads for graceful error handling.
 
-### 5. Configure Environment Variables
+## Future Enhancements
 
-Create a `.env` file in the project root directory.
+* \[ \] **LLM Integration:** Upgrade resolution generation using Large Language Models (LLMs) for dynamic, multi-turn responses.
 
-Add your Groq API key:
+* \[ \] **Sentiment Analysis:** Detect customer frustration to automatically boost ticket priority.
 
-```env
-GROQ_API_KEY=your_groq_api_key_here
-```
+* \[ \] **Analytics Dashboard:** Real-time metrics for ticket volume, resolution time, and category distribution.
 
-Obtain an API key from:
+* \[ \] **Multilingual Support:** Classify and resolve tickets across multiple languages.
 
-https://console.groq.com/
+* \[ \] **CRM & Email Integrations:** Ingest tickets directly from email and sync with external CRM tools.
 
-Do not share your API key or upload the `.env` file to GitHub.
+* \[ \] **Human-Agent Escalation:** Automated routing for complex or unresolved tickets.
 
-Ensure `.env` is included in `.gitignore`.
+## Project Context & Author
 
-### 6. Prepare the Dataset and Model
+* **Milestone:** Milestone 2 – AI-Powered Customer Support Ticket Classification and Resolution Agent
 
-Obtain the dataset separately and place the required CSV file in the `data/` directory.
+* **Program:** Infosys Internship Project
 
-Run the preprocessing and model-training scripts if you need to regenerate the training data and model.
+* **Author:** **Ashwin Raghu**
 
-The application requires the trained model file:
+*If you found this project helpful, feel free to star the repository or open an issue with feedback.*
 
-```text
-models/ticket_classifier.pkl
-```
-
-### 7. Run the Application
-
-```bash
-python app.py
-```
-
-Open your browser and visit:
-
-```text
-http://127.0.0.1:5000/
-```
-
-## 🗄️ Database
-
-SupportPilot uses SQLite to store ticket information, including:
-
-- Employee details
-- Ticket title and description
-- Predicted category
-- Severity
-- Business impact
-- Priority
-- Confidence score
-- Ticket status
-- Creation timestamp
-
-The database is created locally when the application runs.
-
-## 🧪 Testing
-
-The RAG pipeline was tested using different ticket scenarios:
-
-| Test Scenario | Expected Result |
-|---|---|
-| VPN Connection Failing | Retrieve relevant VPN articles and generate a resolution. |
-| Production Server Down | Retrieve the production server troubleshooting guide and generate a resolution. |
-| Employee Payroll Calculation Error | No relevant articles found; recommend escalation. |
-| Groq API Failure | Display fallback response without crashing the application. |
-
-The Flask dashboard integration was also tested for relevant and unsupported ticket scenarios.
-
-## 🔮 Future Enhancements
-
-- Improve classification using manually validated training data.
-- Expand the knowledge base with additional troubleshooting articles.
-- Improve retrieval accuracy using semantic embeddings.
-- Add email notifications for critical tickets.
-- Introduce user authentication and role-based access.
-- Add resolution feedback and human approval.
-- Deploy the application to a cloud platform.
-
-## 👩‍💻 Author
-
-Developed as part of the Infosys internship project.
-
-**Project Name:** SupportPilot – AI-Powered Customer Support Ticket Classification and Resolution Agent
+**SupportPilot – Making Customer Support Smarter with AI!**
